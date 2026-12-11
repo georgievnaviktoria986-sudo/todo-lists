@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мой список задач</title>
+
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="header-icon" aria-hidden="true">☀️</div>
+      <h1>Мой список задач</h1>
+      <p>Небольшие шаги — большие результаты</p>
+    </header>
+
+    <section class="card" aria-label="Список задач">
+      <form class="task-form" id="taskForm">
+        <label class="visually-hidden" for="taskInput">Новая задача</label>
+        <input
+          class="task-input"
+          id="taskInput"
+          type="text"
+          placeholder="Что нужно сделать?"
+          maxlength="150"
+          autocomplete="off"
+        />
+        <button class="add-button" type="submit">Добавить</button>
+      </form>
+
+      <div class="list-heading">
+        <h2>Ваши задачи</h2>
+        <span class="task-count" id="taskCount">Всего: 0</span>
+      </div>
+
+      <ul class="task-list" id="taskList" aria-live="polite"></ul>
+
+      <p class="empty-state" id="emptyState">
+        Пока здесь пусто.<br />
+        Добавьте свою первую задачу ☕
+      </p>
+
+      <footer class="footer">
+        <span id="remainingCount">Осталось выполнить: 0</span>
+        <button class="clear-button" id="clearCompleted" type="button">
+          Удалить выполненные
+        </button>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
+
+
+:root {
+  --background: #f4eee5;
+  --card: #fffdf9;
+  --text: #40382f;
+  --muted: #938779;
+  --accent: #8d6a4d;
+  --accent-hover: #76573e;
+  --border: #eee5d9;
+  --green: #71866a;
+  --shadow: 0 12px 32px rgba(81, 61, 42, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 48px 20px;
+  background:
+    radial-gradient(
+      circle at 12% 10%,
+      rgba(223, 204, 180, 0.35),
+      transparent 25%
+    ),
+    var(--background);
+  color: var(--text);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.app {
+  width: min(100%, 620px);
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.header-icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  place-items: center;
+  border-radius: 18px;
+  background: #eadfce;
+  font-size: 27px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(28px, 6vw, 38px);
+  letter-spacing: -1px;
+}
+
+.header p {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.card {
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.task-form {
+  display: flex;
+  gap: 10px;
+}
+
+.task-input {
+  min-width: 0;
+  flex: 1;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  outline: none;
+  background: #fff;
+  color: var(--text);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.task-input::placeholder {
+  color: #b2a89c;
+}
+
+.task-input:focus {
+  border-color: #b69878;
+  box-shadow: 0 0 0 3px rgba(182, 152, 120, 0.16);
+}
+
+.add-button {
+  padding: 0 20px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.add-button:hover {
+  transform: translateY(-1px);
+  background: var(--accent-hover);
+}
+
+.add-button:active {
+  transform: translateY(0);
+}
+
+.list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 26px 2px 14px;
+}
+
+.list-heading h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.task-count {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.task-list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: #fff;
+  animation: appear 0.2s ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.task-checkbox {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.task-text {
+  flex: 1;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.task-item.completed .task-text {
+  color: #aaa196;
+  text-decoration: line-through;
+}
+
+.delete-button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #aa9d90;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.delete-button:hover {
+  background: #f8ece7;
+  color: #a65f4c;
+}
+
+.empty-state {
+  padding: 30px 16px;
+  border: 1px dashed #e6d9c8;
+  border-radius: 15px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.6;
+}
+
+.empty-state[hidden] {
+  display: none;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.clear-button {
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: #8c7060;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.clear-button:hover:not(:disabled) {
+  border-color: #dccaba;
+  background: #fbf6ef;
+}
+
+.clear-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
